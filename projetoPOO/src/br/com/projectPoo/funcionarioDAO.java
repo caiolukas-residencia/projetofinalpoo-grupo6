@@ -20,9 +20,9 @@ public class funcionarioDAO {
         try(PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1,funcionario.getNome());
             stmt.setString(2,funcionario.getCpf());
-            stmt.setObject(3,funcionario.getDataNascimento());
+            stmt.setDate(3, java.sql.Date.valueOf(funcionario.getDataNascimento()));
             stmt.setDouble(4,funcionario.getSalarioBruto());
-            stmt.setInt(5,funcionario.Departamento.getId());
+            stmt.setInt(5,funcionario.getIdDepartamento());
             stmt.execute();
         }catch (SQLException e){
             System.out.println("Erro ao inserir funcionário!");

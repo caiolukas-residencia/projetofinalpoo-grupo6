@@ -1,11 +1,6 @@
 package br.com.projectPoo;
 
 public interface calcular {
-   public default void Inss(double bruto){
-
-    }
-
-    public default void Ir(double base){
-
-    }
+   double calcularInss (double salariobruto);
+   double calcularIr (double salarioBruto,double valorInss,int quantidaDependentes);
 }

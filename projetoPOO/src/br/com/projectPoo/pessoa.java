@@ -1,6 +1,5 @@
 package br.com.projectPoo;
 
-import java.sql.Date;
 import java.time.LocalDate;
 
 public abstract class pessoa {
@@ -9,6 +8,9 @@ public abstract class pessoa {
     private LocalDate dataNascimento;
 
     public pessoa(String nome, String cpf, LocalDate dataNascimento) {
+        this.nome=nome;
+        this.cpf=cpf;
+        this.dataNascimento=dataNascimento;
     }
 
     public String getNome() {
@@ -31,7 +33,7 @@ public abstract class pessoa {
         return dataNascimento;
     }
 
-    public void setDataNascimento(Date dataNascimento) {
-        this.dataNascimento = dataNascimento.toLocalDate();
+    public void setDataNascimento(LocalDate dataNascimento) {
+        this.dataNascimento = dataNascimento;
     }
 }
