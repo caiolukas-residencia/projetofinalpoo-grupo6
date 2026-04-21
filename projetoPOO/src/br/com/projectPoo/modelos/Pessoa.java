@@ -1,15 +1,15 @@
-package br.com.projectPoo;
+package br.com.projectPoo.modelos;
 
 import java.time.LocalDate;
 
-public abstract class pessoa {
+public abstract class Pessoa {
     private String nome;
     private String cpf;
     private LocalDate dataNascimento;
 
-    public pessoa(String nome, String cpf, LocalDate dataNascimento) {
+    public Pessoa(String nome, String cpf, LocalDate dataNascimento) throws Exception { // todo: Lançar CPFInvalidoException
         this.nome=nome;
-        this.cpf=cpf;
+        this.setCpf(cpf);
         this.dataNascimento=dataNascimento;
     }
 
@@ -25,7 +25,10 @@ public abstract class pessoa {
         return cpf;
     }
 
-    public void setCpf(String cpf) {
+    public void setCpf(String cpf) throws Exception {
+        if (cpf == null || !cpf.matches("\\d{14}")) {
+            throw new Exception("O CPF deve conter exatamente 14 dígitos (123.456.789-12)."); // todo: Lançar CPFInvalidoException
+        }
         this.cpf = cpf;
     }
 

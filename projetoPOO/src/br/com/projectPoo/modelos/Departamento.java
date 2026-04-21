@@ -1,10 +1,10 @@
-package br.com.projectPoo;
+package br.com.projectPoo.modelos;
 
-public class departamento {
+public class Departamento {
     private int id;
     private String nome;
 
-    public departamento(int id, String nome) {
+    public Departamento(int id, String nome) {
         this.id = id;
         this.nome = nome;
     }
@@ -23,5 +23,13 @@ public class departamento {
 
     public void setNome(String nome) {
         this.nome = nome;
+    }
+
+    @Override
+    public String toString() {
+        return "Departamento{" +
+                "id=" + id +
+                ", nome='" + nome + '\'' +
+                '}';
     }
 }

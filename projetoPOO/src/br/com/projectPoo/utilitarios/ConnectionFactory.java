@@ -1,4 +1,4 @@
-package br.com.projectPoo;
+package br.com.projectPoo.utilitarios;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
