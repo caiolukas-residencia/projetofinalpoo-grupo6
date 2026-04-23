@@ -7,7 +7,7 @@ public abstract class Pessoa {
     private String cpf;
     private LocalDate dataNascimento;
 
-    public Pessoa(String nome, String cpf, LocalDate dataNascimento) throws Exception { // todo: Lançar CPFInvalidoException
+    public Pessoa(String nome, String cpf, LocalDate dataNascimento) throws CPFInvalidoException { // todo: Lançar CPFInvalidoException
         this.nome=nome;
         this.setCpf(cpf);
         this.dataNascimento=dataNascimento;
@@ -25,9 +25,9 @@ public abstract class Pessoa {
         return cpf;
     }
 
-    public void setCpf(String cpf) throws Exception {
+    public void setCpf(String cpf) throws CPFInvalidoException {
         if (cpf == null || !cpf.matches("\\d{14}")) {
-            throw new Exception("O CPF deve conter exatamente 14 dígitos (123.456.789-12)."); // todo: Lançar CPFInvalidoException
+            throw new CPFInvalidoException("O CPF deve conter exatamente 14 dígitos (123.456.789-12)."); // todo: Lançar CPFInvalidoException
         }
         this.cpf = cpf;
     }
