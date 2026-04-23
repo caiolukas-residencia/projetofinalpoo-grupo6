@@ -63,7 +63,12 @@ public class LeitorFolhaCSV {
                     case TIPO_DEP:
                         Dependente d = instanciarDependente(campos, numeroLinha);
                         if (d != null) {
-                            vincularDependente(d, funcionarios, numeroLinha);
+                            try {
+                                vincularDependente(d, funcionarios, numeroLinha);
+                            } catch (DependenteSemTitularException e) {
+                                System.err.println(e.getMessage());
+                                
+                            }
                         }
                         break;
 
