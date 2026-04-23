@@ -11,7 +11,7 @@ public class Funcionario extends Pessoa {
     private List<Dependente> dependentes;
     Departamento departamento;
 
-    public Funcionario(String nome, String cpf, LocalDate dataNascimento, double salarioBruto, Departamento departamento) throws Exception {
+    public Funcionario(String nome, String cpf, LocalDate dataNascimento, double salarioBruto, Departamento departamento) throws SalarioInvalidoException, CPFInvalidoException {
         super(nome, cpf, dataNascimento);
         this.salarioBruto = salarioBruto;
         this.dependentes = new ArrayList<>();
@@ -30,9 +30,9 @@ public class Funcionario extends Pessoa {
         return this.salarioBruto;
     }
 
-    public void setSalarioBruto(double salarioBruto) throws Exception { //todo: SalarioInvalidoException
+    public void setSalarioBruto(double salarioBruto) throws SalarioInvalidoException { //todo: SalarioInvalidoException
         if(salarioBruto < SALARIO_MINIMO) {
-            throw new Exception("O salário bruto (R$ " + salarioBruto + ") não pode ser menor que o salário mínimo (" + SALARIO_MINIMO + ").");
+            throw new SalarioInvalidoException("O salário bruto (R$ " + salarioBruto + ") não pode ser menor que o salário mínimo (" + SALARIO_MINIMO + ").");
         }
     }
 
