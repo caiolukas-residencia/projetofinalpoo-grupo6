@@ -1,5 +1,7 @@
 package br.com.projectPoo.modelos;
 
+import br.com.projectPoo.excecoes.ParentescoInvalidoException;
+
 public enum Parentesco {
     PAI,
     MAE,

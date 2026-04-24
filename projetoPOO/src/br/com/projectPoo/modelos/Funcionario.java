@@ -1,5 +1,8 @@
 package br.com.projectPoo.modelos;
 
+import br.com.projectPoo.excecoes.CPFInvalidoException;
+import br.com.projectPoo.excecoes.SalarioInvalidoException;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +33,7 @@ public class Funcionario extends Pessoa {
         return this.salarioBruto;
     }
 
-    public void setSalarioBruto(double salarioBruto) throws SalarioInvalidoException { //todo: SalarioInvalidoException
+    public void setSalarioBruto(double salarioBruto) throws SalarioInvalidoException {
         if(salarioBruto < SALARIO_MINIMO) {
             throw new SalarioInvalidoException("O salário bruto (R$ " + salarioBruto + ") não pode ser menor que o salário mínimo (" + SALARIO_MINIMO + ").");
         }

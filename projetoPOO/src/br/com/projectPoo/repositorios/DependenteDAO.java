@@ -1,5 +1,7 @@
 package br.com.projectPoo.repositorios;
 
+import br.com.projectPoo.excecoes.CPFInvalidoException;
+import br.com.projectPoo.excecoes.ParentescoInvalidoException;
 import br.com.projectPoo.modelos.Funcionario;
 import br.com.projectPoo.modelos.Dependente;
 import br.com.projectPoo.modelos.Parentesco;
@@ -54,8 +56,10 @@ public class DependenteDAO {
 
         } catch (SQLException e) {
             System.out.println("Erro de banco de dados ao buscar dependentes: " + e.getMessage());
-        } catch (Exception e) { //todo: Lançar CPFInvalidoException
+        } catch (CPFInvalidoException e) {
             System.out.println("Erro de validação de CPF ao remontar dependente: " + e.getMessage());
+        } catch (ParentescoInvalidoException e) {
+            System.out.println("Erro de consulta de Parentesco ao remontar dependente: " + e.getMessage());
         }
 
         return dependentes;

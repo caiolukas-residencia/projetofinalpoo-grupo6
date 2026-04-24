@@ -9,8 +9,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.sql.DriverManager.getConnection;
-
 public class FuncionarioDAO {
     private Connection connection;
 
@@ -37,12 +35,14 @@ public class FuncionarioDAO {
     }
 
     public Funcionario buscarPorCpf(String cpf) {
+        String cpfLimpo = cpf.replace(".", "").replace("-", "");
+
         String sql = "SELECT * FROM funcionario WHERE CPF = ?";
         Funcionario funcionario = null;
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            stmt.setString(1, cpf);
+            stmt.setString(1, cpfLimpo);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -51,10 +51,10 @@ public class FuncionarioDAO {
                     double salarioBruto = rs.getDouble("salario_bruto");
                     int idDepartamento = rs.getInt("id_departamento");
 
-                    DepartamentoDAO departamentoDAO = new DepartamentoDAO();
+                    DepartamentoDAO departamentoDAO = new DepartamentoDAO(connection);
                     Departamento depto = departamentoDAO.buscarPorId(idDepartamento);
 
-                    funcionario = new Funcionario(cpf, nome, nascimento, salarioBruto, depto);
+                    funcionario = new Funcionario(nome, cpfLimpo, nascimento, salarioBruto, depto);
 
                     DependenteDAO dependenteDAO = new DependenteDAO(connection);
                     List<Dependente> dependentes = dependenteDAO.listarDependentesPorFuncionario(funcionario);
@@ -68,8 +68,6 @@ public class FuncionarioDAO {
 
         } catch (SQLException e) {
             System.out.println("Erro ao buscar funcionário por CPF: " + e.getMessage());
-        } catch (Exception e) { //todo: Lançar CPFInvalidoException e SalarioInvalidoException
-            System.out.println("Erro de validação ao remontar funcionário do banco: " + e.getMessage());
         }
 
         return funcionario; // Não encontrou = null

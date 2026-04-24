@@ -1,4 +1,4 @@
-package exception;
+package br.com.projectPoo.excecoes;
 
 public class CPFInvalidoException extends Exception{
 	

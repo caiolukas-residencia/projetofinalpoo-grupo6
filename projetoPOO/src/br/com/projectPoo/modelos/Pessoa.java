@@ -1,5 +1,7 @@
 package br.com.projectPoo.modelos;
 
+import br.com.projectPoo.excecoes.CPFInvalidoException;
+
 import java.time.LocalDate;
 
 public abstract class Pessoa {
@@ -7,7 +9,7 @@ public abstract class Pessoa {
     private String cpf;
     private LocalDate dataNascimento;
 
-    public Pessoa(String nome, String cpf, LocalDate dataNascimento) throws CPFInvalidoException { // todo: Lançar CPFInvalidoException
+    public Pessoa(String nome, String cpf, LocalDate dataNascimento) throws CPFInvalidoException {
         this.nome=nome;
         this.setCpf(cpf);
         this.dataNascimento=dataNascimento;
@@ -26,10 +28,16 @@ public abstract class Pessoa {
     }
 
     public void setCpf(String cpf) throws CPFInvalidoException {
-        if (cpf == null || !cpf.matches("\\d{14}")) {
-            throw new CPFInvalidoException("O CPF deve conter exatamente 14 dígitos (123.456.789-12)."); // todo: Lançar CPFInvalidoException
+        if (cpf == null) {
+            throw new CPFInvalidoException("O CPF não pode ser vazio.");
         }
-        this.cpf = cpf;
+        String cpfLimpo = cpf.replace(".", "").replace("-", "");
+
+        if (!cpfLimpo.matches("\\d{11}")) {
+            throw new CPFInvalidoException("O CPF deve conter exatamente 11 dígitos numéricos.");
+        }
+
+        this.cpf = cpfLimpo;
     }
 
     public LocalDate getDataNascimento() {

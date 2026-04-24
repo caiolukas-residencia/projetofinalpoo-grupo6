@@ -1,120 +1,132 @@
-package controller;
+package br.com.projectPoo.controladores;
 
+import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import exception.CPFInvalidoException;
-import exception.ParentescoInvalidoException;
-import exception.SalarioInvalidoException;
-import model.CalculadorINSS;
-import model.CalculadorIRRF;
-import model.Departamento;
-import model.Dependente;
-import model.FolhaPagamento;
-import model.Funcionario;
-import model.Parentesco;
-import persistense.DepartamentoDao;
-import persistense.FolhaPagamentoDao;
-import persistense.FuncionarioDao;
+import br.com.projectPoo.repositorios.FolhaPagamentoDAO;
+import br.com.projectPoo.repositorios.FuncionarioDAO;
+import br.com.projectPoo.excecoes.CPFInvalidoException;
+import br.com.projectPoo.excecoes.ParentescoInvalidoException;
+import br.com.projectPoo.excecoes.SalarioInvalidoException;
+import br.com.projectPoo.servicos.CalculadorINSS;
+import br.com.projectPoo.servicos.CalculadorIRRF;
+import br.com.projectPoo.modelos.Departamento;
+import br.com.projectPoo.modelos.Dependente;
+import br.com.projectPoo.modelos.FolhaPagamento;
+import br.com.projectPoo.modelos.Funcionario;
+import br.com.projectPoo.modelos.Parentesco;
+import br.com.projectPoo.repositorios.DepartamentoDAO;
+import br.com.projectPoo.servicos.ServicoGeradorFolha;
+import br.com.projectPoo.utilitarios.ConnectionFactory;
 
 public class ControladorFolhaManual {
-	private CalculadorINSS servicoINSS;
-	private CalculadorIRRF servicoIRRF;
-	private FuncionarioDAO funcDAO;
-	private FolhaPagamentoDAO folhaDAO;
+	private final FuncionarioDAO funcDAO;
+	private final FolhaPagamentoDAO folhaDAO;
+	private final DepartamentoDAO depDAO;
+	private final ServicoGeradorFolha geradorFolha;
 
-	public ControladorFolhaManual(CalculadorINSS servicoINSS, CalculadorIRRF servicoIRRF, FuncionarioDAO funcDAO,
-			FolhaPagamentoDAO folhaDAO) {
+	public ControladorFolhaManual() {
 		super();
-		this.servicoINSS = servicoINSS;
-		this.servicoIRRF = servicoIRRF;
-		this.funcDAO = funcDAO;
-		this.folhaDAO = folhaDAO;
+		this.geradorFolha = new ServicoGeradorFolha();
+
+		Connection connection = ConnectionFactory.getConnection();
+
+		this.funcDAO 	  = new FuncionarioDAO(connection);
+		this.folhaDAO 	  = new FolhaPagamentoDAO(connection);
+		this.depDAO		  = new DepartamentoDAO(connection);
+
 	}
 
-	public void iniciarCadastro() {
-		try (Scanner sc = new Scanner(System.in)) {
-			System.out.println("===================== Cadastrar Funcionário =====================");
-			System.out.println("Nome:");
-			String nome = sc.nextLine();
-			System.out.println("Cpf:");
-			String cpf = sc.nextLine();
-			System.out.println("Data de Nascimento:");
-			LocalDate dataNascimento = LocalDate.parse(sc.nextLine());
-			System.out.println("Salário Bruto: ");
-			double salarioBruto = Double.parseDouble(sc.nextLine());
-			System.out.println("Id do Departamento:");
-			int id = Integer.parseInt(sc.nextLine());
+	public void iniciarCadastro(Scanner sc) {
+		boolean continuar = true;
 
-			DepartamentoDAO departamentoDAO = new DepartamentoDao();
-			Departamento departamento = departamentoDAO.buscarPorId(id);
+		while (continuar) {
+			System.out.println("\n===================== Cadastrar Funcionário =====================");
 
-			Funcionario f = new Funcionario(nome, cpf, dataNascimento, salarioBruto, departamento);
+			try {
+				System.out.print("Nome: ");
+				String nome = sc.nextLine();
 
-			List<Dependente> dependentes = new ArrayList<>();
+				System.out.print("Cpf: ");
+				String cpf = sc.nextLine();
 
-			System.out.println("Quantidade de dependentes do funcionário: ");
-			int qtdDependentes = Integer.parseInt(sc.nextLine());
+				System.out.print("Data de Nascimento (AAAA-MM-DD): ");
+				LocalDate dataNascimento = LocalDate.parse(sc.nextLine());
 
-			for (int i = 0; i < qtdDependentes; i++) {
+				System.out.print("Salário Bruto: ");
+				double salarioBruto = Double.parseDouble(sc.nextLine());
 
-				System.out.println("\nDependente " + (i + 1));
+				System.out.print("Id do Departamento: ");
+				int id = Integer.parseInt(sc.nextLine());
 
-				System.out.print("Nome do dependente: ");
-				String nomeDep = sc.nextLine();
+				Departamento departamento = depDAO.buscarPorId(id);
 
-				System.out.print("CPF do dependente: ");
-				String cpfDep = sc.nextLine();
+				Funcionario f = new Funcionario(nome, cpf, dataNascimento, salarioBruto, departamento);
 
-				System.out.print("Data de nascimento: ");
-				LocalDate dataDep = LocalDate.parse(sc.nextLine());
+				List<Dependente> dependentes = new ArrayList<>();
 
-				System.out.println("Parentesco (PAI, MAE, FILHO, FILHA, AVO, CONJUGE, OUTROS): ");
-				String parentescoStr = sc.nextLine();
-				Parentesco parentesco = Parentesco.ParaStrng(parentescoStr);
+				System.out.print("Quantidade de dependentes do funcionário: ");
+				int qtdDependentes = Integer.parseInt(sc.nextLine());
 
-				Dependente d = new Dependente(nomeDep, cpfDep, dataDep, parentesco);
+				for (int i = 0; i < qtdDependentes; i++) {
+					System.out.println("\nDependente " + (i + 1));
 
-				dependentes.add(d);
-				f.adicionarDependente(d);
+					System.out.print("Nome do dependente: ");
+					String nomeDep = sc.nextLine();
 
+					System.out.print("CPF do dependente: ");
+					String cpfDep = sc.nextLine();
+
+					System.out.print("Data de nascimento (AAAA-MM-DD): ");
+					LocalDate dataDep = LocalDate.parse(sc.nextLine());
+
+					System.out.print("Parentesco (PAI, MAE, FILHO, FILHA, AVO, CONJUGE, OUTROS): ");
+					String parentescoStr = sc.nextLine();
+					Parentesco parentesco = Parentesco.valueOf(parentescoStr.toUpperCase()); // Ajustado para o padrão Java
+
+					Dependente d = new Dependente(nomeDep, cpfDep, dataDep, parentesco, f);
+
+					dependentes.add(d);
+					f.adicionarDependente(d);
+				}
+
+				// Salvando o funcionário
+				funcDAO.salvar(f);
+				System.out.println("Funcionário cadastrado no banco!");
+
+				// Salvando folha (Usando a sua nova Fachada!)
+				FolhaPagamento folha = geradorFolha.gerarPara(f);
+				folhaDAO.salvar(folha);
+				System.out.println("Folha de pagamento gerada e salva!");
+
+				// Saída de dados (Lembre-se de confirmar se os getters da folha estão com estes nomes mesmo)
+				String saida = f.getNome() + ";" + f.getCpf() + ";"
+						+ String.format("%.2f", folha.getValorInss()) + ";"
+						+ String.format("%.2f", folha.getValorIr()) + ";"
+						+ String.format("%.2f", folha.getSalarioLiquido());
+
+				System.out.println("\nResumo: " + saida);
+
+			} catch (ParentescoInvalidoException e) {
+				System.err.println("Erro de Parentesco: " + e.getMessage());
+			} catch (SalarioInvalidoException e) {
+				System.err.println("Salário Bruto inválido: " + e.getMessage());
+			} catch (CPFInvalidoException e) {
+				System.err.println("CPF inválido: " + e.getMessage());
+			} catch (Exception e) {
+				System.err.println("Erro não esperado: " + e.getMessage());
 			}
 
-			// Salvando o funcionário
-			funcDao.salvar(f);
-			
-			System.out.println("Funcionário cadastrado!");
+			System.out.print("\nDeseja cadastrar outro funcionário? (S/N): ");
+			String resposta = sc.nextLine();
 
-			// Calculando
-			double descontoINSS = servicoINSS.calcular(f);
-			double descontoIR = servicoIRRF.calcular(f);
-
-			double salarioLiquido = salarioBruto - descontoINSS - descontoIR;
-
-			// Salvando folha
-			FolhaPagamento folha = new FolhaPagamento(f, descontoINSS, descontoIR);
-
-			folhaDAO.salvar(folha);
-
-			// Saída de dados
-			String saida = f.getNome() + ";" + f.getCpf() + ";" + String.format("%.2f", descontoINSS) + ";"
-					+ String.format("%.2f", descontoIR) + ";" + String.format("%.2f", salarioLiquido);
-
-			System.out.println(saida);
-		} catch (ParentescoInvalidoException e) {
-		    System.err.println(e.getMessage());
-
-		} catch (SalarioInvalidoException e) {
-		    System.err.println("Salário Bruto inválido: " + e.getMessage());
-
-		} catch (CPFInvalidoException e) {
-		    System.err.println("CPF do funcionário inválido: " + e.getMessage());
-
-		} catch (Exception e) {
-		    System.err.println("Erro não esperado: ");
-		    e.getStackTrace();
+			if (resposta.equalsIgnoreCase("N")) {
+				continuar = false;
+				System.out.println("Saindo do modo de cadastro manual...");
+			}
 		}
 
 	}
