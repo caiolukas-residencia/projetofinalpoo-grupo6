@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class ConnectionFactory {
-    private static final String URL = "jdbc:postgresql://localhost:5432/folhapagamento";
+    private static final String URL = "jdbc:postgresql://localhost:5432/folhaPagamento";
     private static final String USUARIO = "POO";
     private static final String SENHA = "123789";
 
